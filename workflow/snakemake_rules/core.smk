@@ -492,6 +492,7 @@ rule refine:
             --seed 1 \
             --jobs {threads} \
             --no-progress \
+            --max-iter 10 \
             --output-tree-nwk {output.time_tree} \
             --output-node-data {output.node_data} 2>&1 | tee {log}
         python3 scripts/scale_time_tree.py \
