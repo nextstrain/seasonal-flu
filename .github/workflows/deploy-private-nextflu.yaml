@@ -27,7 +27,9 @@ defaults:
 
 jobs:
   deploy_to_netlify:
-    runs-on: ubuntu-latest
+    # Pinned to ubuntu-24.04 since ruby 2.3.7 does not have a build for ubuntu-26.04
+    # <https://github.com/ruby/ruby-builder/releases/ruby-2.3.7/>
+    runs-on: ubuntu-24.04
     permissions:
       id-token: write
     steps:
