@@ -494,11 +494,13 @@ rule parse_frequencies_and_ga_from_mlr_json:
         mlr="builds/{build_name}/ha/mlr/{variant_classification}/model.json",
     output:
         fitnesses="builds/{build_name}/ha/mlr/{variant_classification}/fitnesses.tsv",
+        forecasts="builds/{build_name}/ha/mlr/{variant_classification}/forecasts.tsv",
     shell:
         r"""
         python scripts/parse-json.py \
             --input {input.mlr} \
-            --outga {output.fitnesses}
+            --outga {output.fitnesses} \
+            --outfreqforecast {output.forecasts}
         """
 
 rule annotate_mlr_fitness:
