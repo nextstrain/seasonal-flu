@@ -23,7 +23,7 @@ tree:
 
 # Set a very high z-score cutoff for the local clock outlier pruning logic to
 # effectively disable filtering of outliers.
-prune_outliers_z_score_cutoff: 1000.0
+prune_outliers_z_score_cutoff: 4.0
 
 refine:
   # Disable the clock filter.
