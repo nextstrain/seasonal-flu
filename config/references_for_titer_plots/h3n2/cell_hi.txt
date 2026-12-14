@@ -1,9 +1,9 @@
-A/Sydney/1359/2024 # J.2.4, older vaccine
-A/Mississippi/37/2025 # J.2.4, CDC's A/Sydney/1359/2024-like virus
 A/Darwin/1415/2025 # K, vaccine
 A/Wisconsin/114/2025 # K, CDC’s vaccine
+A/Georgia/38/2026 # K.1 (79I-207Q)
+A/Sydney/83/2026 # K.3 (145N)
+A/Sydney/99/2026 # K.3 (145N)
+A/Tasmania/173/2026 # K:223I
 A/Perth/19/2026 # K:91N,135N
 A/Missouri/149/2026 # K:96R
 A/Darwin/142/2026 # K:96R
-A/Sydney/99/2026 # K:145N
-A/Georgia/38/2026 # K:79I-207Q

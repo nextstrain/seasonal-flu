@@ -1,4 +1,3 @@
 A/Singapore/GP20238/2024-egg # J.2.4, older vaccine
 A/Darwin/1454/2025-egg # K, vaccine
-A/Michigan/105/2025-egg # K
-A/Victoria/202/2026-egg # K
+A/Sydney/83/2026-egg # K.3

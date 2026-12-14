@@ -1,3 +1,2 @@
-B/Austria/1359417/2021-egg # C.5, older vaccine
 B/Tokyo/EIS13-175/2025-egg # C.3.1, vaccine
-B/Wisconsin/2/2026-egg # C.3.1
+B/Switzerland/329/2024-egg # C.5.6
