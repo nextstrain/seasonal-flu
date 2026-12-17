@@ -2,6 +2,6 @@ A/Darwin/1415/2025 # K, vaccine
 A/Wisconsin/114/2025 # K, CDC’s vaccine
 A/Georgia/38/2026 # K.1 (79I-207Q)
 A/Sydney/99/2026 # K.3 (145N)
+A/Delaware/142/2026 # K:33Q,124N
 A/Perth/19/2026 # K:91N,135N
 A/Missouri/149/2026 # K:96R
-A/Darwin/142/2026 # K:96R
