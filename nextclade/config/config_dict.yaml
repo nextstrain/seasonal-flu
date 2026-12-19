@@ -1,7 +1,7 @@
 clade_repo: "https://raw.githubusercontent.com/influenza-clade-nomenclature/"
 # Branch of the nomenclature repositories, substituted for {branch} in their URLs. The
 # founders are only on the `founders` branch until it is merged into main.
-nomenclature_branch: "founders"
+nomenclature_branch: "main"
 dataset_repo: "https://raw.githubusercontent.com/nextstrain/nextclade_data/release/data/nextstrain/flu"
 
 builds:
