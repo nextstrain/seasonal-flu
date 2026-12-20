@@ -117,3 +117,43 @@ def test_tidy_tree_end_to_end(synthetic, threads):
         ['A', 'A.1', 'A.1.1', 'A.2', 'B']
     assert node_data['nodes']['A.1.1/seq0']['subclade'] == 'A.1.1'
     assert node_data['nodes']['old/1968']['subclade'] == 'unassigned'
+
+
+@needs_iqtree
+def test_root_lineage_without_own_sequences_needs_no_outgroup(synthetic):
+    """
+    A root lineage that is only the common ancestor of its children, as for B/Vic where
+    the sequences span A and B but none predates the nomenclature. Its subtree is the
+    two child founders, whose topology is fixed, so no outgroup is needed.
+    """
+    from Bio import SeqIO
+    records = [r for r in SeqIO.parse(synthetic / 'alignment.fasta', 'fasta')
+               if r.id != 'old/1968']
+    SeqIO.write(records, synthetic / 'alignment.fasta', 'fasta')
+    for name in ['lineages.tsv', 'metadata.tsv']:
+        path = synthetic / name
+        path.write_text(''.join(line for line in path.read_text().splitlines(keepends=True)
+                                if not line.startswith('old/1968')))
+
+    out = synthetic / 'tree.nwk'
+    result = subprocess.run([
+        sys.executable, str(SCRIPTS / 'tidy_tree.py'),
+        '--alignment', str(synthetic / 'alignment.fasta'),
+        '--guide-tree', str(synthetic / 'guide.nwk'),
+        '--lineage-assignments', str(synthetic / 'lineages.tsv'),
+        '--seq-id-column', 'strain', '--lineage-column', 'clade',
+        '--metadata', str(synthetic / 'metadata.tsv'),
+        '--iqtree-args=-n 2 -czb -seed 1', '--output-tree', str(out),
+    ], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'Root lineage chosen automatically as the lineage containing all sequences: unassigned' in result.stdout
+    assert 'no founder' not in result.stdout
+    assert '20 of 20 sequences placed, 0 dropped' in result.stdout
+
+    t = Phylo.read(out, 'newick')
+    tips = {tip.name for tip in t.get_terminals()}
+    assert len(tips) == 20 and not tips & {'A', 'B', 'A.1', 'A.2', 'A.1.1'}
+    # the two lineages below the root are the two sides of the tree
+    for lineage in ['A', 'B']:
+        members = [x for x in tips if x.split('/')[0].startswith(lineage)]
+        assert t.common_ancestor(members).count_terminals() == len(members), lineage

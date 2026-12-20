@@ -13,7 +13,7 @@ from Bio import Phylo, SeqIO
 
 from tidytree.assign import (assign_founders, assign_sequences, load_assignments,
                              oldest_sequence, write_lineages)
-from tidytree.build import collapse_short_branches, stitch_subtrees
+from tidytree.build import collapse_short_branches, stitch_subtrees, subtree_sequences
 from tidytree.guide import GuideTree
 
 
@@ -144,9 +144,13 @@ def main():
         print(f"Wrote the lineages of {n} sequences to {args.output_lineages}")
 
     # the subtree of each lineage is rooted on its founder; a root lineage without one,
-    # such as the context above the nomenclature, needs an outgroup instead
+    # such as the context above the nomenclature, needs an outgroup instead. Only the
+    # IQ-TREE subtrees are rooted on it: with fewer than three sequences the topology is
+    # fixed, which happens when the root lineage is only the common ancestor of its
+    # children and has no sequences of its own.
     explicit_root = args.explicit_root
-    if lineage_root.founder_seq is None and explicit_root is None:
+    needs_outgroup = len(subtree_sequences(lineage_root, {**sequences, **founders})) >= 3
+    if lineage_root.founder_seq is None and explicit_root is None and needs_outgroup:
         if not args.metadata:
             print(f"Error: the root lineage '{lineage_root.name}' has no founder. Give an "
                   f"outgroup with --explicit-root or dates with --metadata to use the "

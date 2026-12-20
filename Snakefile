@@ -3,6 +3,10 @@ import pandas as pd
 from treetime.utils import numeric_date
 from snakemake.utils import min_version
 
+# Default to the public builds. Only load them when no other config is given, since a
+# config file would be merged into them rather than replace them.
+if not config:
+    configfile: "profiles/nextstrain-public.yaml"
 
 wildcard_constraints:
     lineage = r'h1n1pdm|h3n2|vic|yam|h1n1',
@@ -130,3 +134,31 @@ if "custom_rules" in config:
 rule all:
     input:
         _get_build_outputs()
+
+rule clean:
+    message: "Removing the outputs of the workflow"
+    params:
+        targets = ["builds", "auspice", "logs", "benchmarks"],
+    shell:
+        """
+        rm -rf {params.targets}
+        """
+
+rule clobber:
+    message: "Removing the outputs of the workflow and the inputs downloaded from remote sources"
+    params:
+        targets = [
+            "builds", "auspice", "logs", "benchmarks",
+            # sequences, metadata and titers from S3, fauna or the configured inputs
+            "data",
+            # clade definitions, guide trees and founders of the lineage nomenclature
+            "nomenclature",
+            # local copies of remote inputs made by the snakemake storage plugins
+            ".snakemake/storage",
+        ],
+        lcr_files = "config/*/*/lcr_weights.tsv config/*/*/lcr_windows.tsv",
+    shell:
+        """
+        rm -rf {params.targets}
+        rm -f {params.lcr_files}
+        """
