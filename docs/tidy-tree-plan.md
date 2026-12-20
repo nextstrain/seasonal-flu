@@ -246,15 +246,15 @@ augur imports).
   is what augur's `const` meant), date confidence, the clock filter at 4 IQDs removing the
   flagged and the undated tips, ladderized. Tidy tree builds keep polytomies and input
   branch lengths and do not collapse branches; other builds have their polytomies
-  resolved. `timetree` writes the tree in years (`tree_time.nwk`) and the same tree in
-  substitutions per site (`tree.nwk`, `--output-divergence-tree-nwk`), which is what augur
-  refine wrote and what `traits` and the rules downstream of refine expect, along with the
-  fitted substitution model (`substitution_model.json`, `--output-model`).
-- `ancestral` runs `ancestral` on the time tree (`--branch-length-unit years`) with the
+  resolved. `timetree` writes the time tree, with branch lengths in years, as the one tree
+  of the build (`tree.nwk`), which every rule downstream of refine reads as it is, and the
+  fitted substitution model (`substitution_model.json`, `--output-model`). augur refine
+  wrote `tree.nwk` in substitutions per site; the divergence of the branches is in the
+  node data, so no rescaled tree is needed and there is no second tree file.
+- `ancestral` runs `ancestral` on that time tree (`--branch-length-unit years`) with the
   model of `refine` (`--model-file`), whose clock rate converts the branch lengths into
-  substitutions per site, so no rescaled tree is needed. It runs on the alignment and the
-  per-CDS translations of the nextclade `align` step, with ambiguous tip states imputed,
-  which keeps changes to
+  substitutions per site. It runs on the alignment and the per-CDS translations of the
+  nextclade `align` step, with ambiguous tip states imputed, which keeps changes to
   ambiguity codes out of the mutations as augur did. TreeTime reads coding regions only
   from CDS rows, so `annotation_with_cds` turns the gene rows of the genemaps into CDS
   rows (`scripts/annotation_with_cds.py`). The mutations of the root are relative to the
