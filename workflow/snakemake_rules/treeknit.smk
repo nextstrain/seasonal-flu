@@ -3,7 +3,10 @@ ruleorder: refine_ARG>refine
 
 rule treeknit:
     input:
-        trees = rules.sanitize_trees.output.trees,
+        # TreeKnit no longer needs the tip sets of the segments to match exactly, so the
+        # trees come straight from prune_outliers
+        trees = expand("{build_dir}/{{build_name}}/{segment}/tree_without_outliers_clean.nwk",
+                       segment=config['segments'], build_dir=[build_dir]),
         metadata = build_dir + "/{build_name}/metadata.tsv"
     output:
         trees = expand("{build_dir}/{{build_name}}/TreeKnit/tree_common_{segment}.resolved.nwk",
