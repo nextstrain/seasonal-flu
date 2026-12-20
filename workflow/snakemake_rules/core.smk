@@ -438,13 +438,14 @@ rule refine:
         metadata = build_dir + "/{build_name}/metadata.tsv"
     output:
         # the time tree with branch lengths in years, and the same tree in substitutions
-        # per site (years times the clock rate), as augur refine writes it. TreeTime's
-        # ancestral normalizes its inferred model to a rate of 1 per unit branch length and
-        # cannot read the model of timetree, so it needs the rescaled tree; drop the
-        # rescaling once ancestral fits the rate or reads the timetree model
+        # per site, as augur refine writes it and as the rules downstream of refine read
+        # it. TreeTime writes both, so neither needs rescaling here
         time_tree = build_dir + "/{build_name}/{segment}/tree_time.nwk",
         tree = build_dir + "/{build_name}/{segment}/tree.nwk",
-        node_data = build_dir + "/{build_name}/{segment}/branch-lengths.json"
+        node_data = build_dir + "/{build_name}/{segment}/branch-lengths.json",
+        # the fitted substitution model, which ancestral reads to convert the time tree
+        # into substitutions per site instead of fitting a rate of its own
+        model = build_dir + "/{build_name}/{segment}/substitution_model.json"
     params:
         coalescent = "opt",
         clock_filter_iqd = lambda wildcards: clock_filter_iqd(),
@@ -494,11 +495,9 @@ rule refine:
             --no-progress \
             --max-iter 10 \
             --output-tree-nwk {output.time_tree} \
+            --output-divergence-tree-nwk {output.tree} \
+            --output-model {output.model} \
             --output-node-data {output.node_data} 2>&1 | tee {log}
-        python3 scripts/scale_time_tree.py \
-            --tree {output.time_tree} \
-            --node-data {output.node_data} \
-            --output {output.tree} 2>&1 | tee -a {log}
         """
 
 # TreeTime reads the coding regions from CDS rows, the annotations have gene rows
@@ -517,7 +516,11 @@ rule annotation_with_cds:
 rule ancestral:
     message: "Reconstructing ancestral sequences and mutations with TreeTime"
     input:
-        tree = build_dir + "/{build_name}/{segment}/tree.nwk",
+        # the time tree and the model that refine fitted: the clock rate of the model
+        # converts the branch lengths from years into substitutions per site, so the
+        # reconstruction uses the rate of the time tree rather than fitting its own
+        tree = rules.refine.output.time_tree,
+        model = rules.refine.output.model,
         alignment = build_dir + "/{build_name}/{segment}/aligned.fasta",
         translations = aggregate_translations,
         annotation = build_dir + "/{build_name}/{segment}/annotation_cds.gff",
@@ -545,6 +548,8 @@ rule ancestral:
         """
         {params.treetime} ancestral \
             --tree {input.tree} \
+            --branch-length-unit years \
+            --model-file {input.model} \
             --alignment {input.alignment} \
             --annotation {input.annotation} \
             --cds-selection {params.genes} \

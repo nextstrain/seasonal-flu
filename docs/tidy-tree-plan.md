@@ -246,17 +246,15 @@ augur imports).
   is what augur's `const` meant), date confidence, the clock filter at 4 IQDs removing the
   flagged and the undated tips, ladderized. Tidy tree builds keep polytomies and input
   branch lengths and do not collapse branches; other builds have their polytomies
-  resolved. `timetree` writes the tree in years (`tree_time.nwk`); `tree.nwk` is that
-  tree times the clock rate, which is what augur refine wrote and what `ancestral` and
-  `traits` expect (`scripts/scale_time_tree.py`).
-- **To fix in TreeTime:** `ancestral` normalizes its inferred model to a rate of 1 per
-  unit branch length, takes no rate with `--model infer`, and cannot read the model of
-  `timetree --output-model`. On the time tree in years it reconstructs 19853 mutations
-  instead of 2938 (vic 6m NA); on the rescaled tree or the divergence tree it agrees with
-  augur. Once `ancestral` fits the overall rate or reads the timetree model, it can take
-  `tree_time.nwk` directly and the rescaling can go.
-- `ancestral` runs `ancestral` on the alignment and the per-CDS translations of the
-  nextclade `align` step, with ambiguous tip states imputed, which keeps changes to
+  resolved. `timetree` writes the tree in years (`tree_time.nwk`) and the same tree in
+  substitutions per site (`tree.nwk`, `--output-divergence-tree-nwk`), which is what augur
+  refine wrote and what `traits` and the rules downstream of refine expect, along with the
+  fitted substitution model (`substitution_model.json`, `--output-model`).
+- `ancestral` runs `ancestral` on the time tree (`--branch-length-unit years`) with the
+  model of `refine` (`--model-file`), whose clock rate converts the branch lengths into
+  substitutions per site, so no rescaled tree is needed. It runs on the alignment and the
+  per-CDS translations of the nextclade `align` step, with ambiguous tip states imputed,
+  which keeps changes to
   ambiguity codes out of the mutations as augur did. TreeTime reads coding regions only
   from CDS rows, so `annotation_with_cds` turns the gene rows of the genemaps into CDS
   rows (`scripts/annotation_with_cds.py`). The mutations of the root are relative to the
