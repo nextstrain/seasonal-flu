@@ -13,7 +13,8 @@ from Bio import Phylo, SeqIO
 
 from tidytree.assign import (assign_founders, assign_sequences, load_assignments,
                              oldest_sequence, write_lineages)
-from tidytree.build import collapse_short_branches, stitch_subtrees, subtree_sequences
+from tidytree.build import (collapse_short_branches, set_minimum_stem_length,
+                            stitch_subtrees, subtree_sequences)
 from tidytree.guide import GuideTree
 
 
@@ -185,6 +186,10 @@ def main():
     n_collapsed = collapse_short_branches(tree, threshold)
     print(f"\nCollapsed {n_collapsed} internal branches shorter than {args.collapse_threshold} "
           f"substitutions ({threshold:.2e} per site) or leading to a single child")
+    # a hair above the threshold, which TreeTime applies in refine as a strict minimum
+    n_lengthened = set_minimum_stem_length(tree, 1.01 * threshold)
+    print(f"Lengthened the stem of {n_lengthened} lineages to {args.collapse_threshold} "
+          f"substitutions, so that later steps keep them")
     tree.ladderize()
 
     Phylo.write(tree, args.output_tree, 'newick')
