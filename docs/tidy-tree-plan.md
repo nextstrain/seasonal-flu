@@ -166,11 +166,16 @@ Now branches are only ever removed in `tidy_tree.py`, with the lineages in view:
   sequence to the founder as branch length. They had none, which counted as zero and
   collapsed the stems of lineages represented only by founders, e.g. H3N2 HA `J` into
   `G.1.3` in the 6m build
+- the stem of a grafted lineage, the `<lineage>_internal` node, is never collapsed,
+  however short it is, so that collapsing stays within the subtree of a lineage and
+  every lineage stays a clade
 - `flag_outliers.py` and `sanitize_trees.py` get `--keep-short-branches`
 - `refine` uses `--keep-polytomies --branch-length-inference input` for tidy tree
   builds. TreeTime otherwise reoptimizes the branch lengths and then prunes those below
   0.1 substitutions, which collapsed branches of up to 6 substitutions, including
-  lineage nodes. TreeTime ladderizes the tree only on setup and after resolving
+  lineage nodes. Even so it calls `prune_short_branches` on the input lengths, dropping
+  internal branches below `0.1 * one_mutation`, the same threshold, and augur has no
+  flag for it; `set_minimum_stem_length` therefore puts the stems a hair above it. TreeTime ladderizes the tree only on setup and after resolving
   polytomies, so these collapses had also left the trees unladderized. The time trees
   barely change: on H3N2 3y HA, `J` and `K` move by 0.01-0.02 years, the root of the
   old references by one year
@@ -195,8 +200,17 @@ its subclades. Every lineage has a single label except:
   lineage descends from theirs, so the sibling (`C.3`, `B.3`) branches off at their
   polytomy. `C.3` carries all three founder mutations of `C.5` (607G, 1049A, 1415T),
   `B.3` is the `B.4` founder plus 989A, and `C.5.3` reverts 607 and 1049 relative to
-  `C.5`. The NA founders need review upstream; this is not a tree problem.
+  `C.5`. The NA founders need review upstream.
 - H1N1pdm NA `B.1`, two old reference strains in two places.
+
+These splits are gone now that the stem of a lineage survives collapsing: the sibling
+branches off next to the lineage rather than inside it, which decides a polytomy that
+the alignment leaves open in favour of the nomenclature. The upstream founders are
+unchanged, so they still deserve the review. On the 6y builds of `nextstrain-public`,
+where H3N2 NA `B.4` was split into 9 pieces, H3N2 HA `G.2.1` into 20 and H1N1pdm NA
+`C.5` into 3, every lineage is a clade of `tree.nwk` and nothing is reported in
+`logs/subclades_from_tree_*.txt`. Three stems were lengthened in H3N2 NA, two in
+H1N1pdm NA and one in H3N2 HA.
 
 Disagreements with `augur clades` come from the signature mutations: up to 89 tips in
 H3N2 6m NA, mostly `B.4.2` here and `B.2` there.
