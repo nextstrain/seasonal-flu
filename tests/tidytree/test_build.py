@@ -157,3 +157,19 @@ def test_root_lineage_without_own_sequences_needs_no_outgroup(synthetic):
     for lineage in ['A', 'B']:
         members = [x for x in tips if x.split('/')[0].startswith(lineage)]
         assert t.common_ancestor(members).count_terminals() == len(members), lineage
+
+
+def test_collapse_keeps_the_stem_of_a_lineage():
+    """
+    A lineage whose founder sits at zero distance from its parent keeps its stem, so
+    that it does not spill into the polytomy of the parent next to its sister lineages.
+    """
+    t = tree('((s1:0.01,((a1:0.01,a2:0.01)A.1_internal:0.000001,'
+             '(b1:0.01,b2:0.01)A.2_internal:0.02)x:0.000001)B:0.1,s2:0.2);')
+    assert collapse_short_branches(t, 1e-4) == 1  # only the unnamed node x
+    children = {c.name or c.get_terminals()[0].name: c
+                for c in next(t.find_clades(name='B')).clades}
+    assert set(children) == {'s1', 'A.1_internal', 'A.2_internal'}
+    # the stem is kept, with the length of the collapsed node added to it
+    assert children['A.1_internal'].branch_length == pytest.approx(0.000002)
+    assert {tip.name for tip in children['A.1_internal'].get_terminals()} == {'a1', 'a2'}
