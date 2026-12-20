@@ -3,6 +3,10 @@ import pandas as pd
 from treetime.utils import numeric_date
 from snakemake.utils import min_version
 
+# Default to the public builds. Only load them when no other config is given, since a
+# config file would be merged into them rather than replace them.
+if not config:
+    configfile: "profiles/nextstrain-public.yaml"
 
 wildcard_constraints:
     lineage = r'h1n1pdm|h3n2|vic|yam|h1n1',
@@ -22,38 +26,32 @@ lineage_name_by_abbreviation = {
     "yam": "Yam",
 }
 
-clade_url_by_lineage_and_segment = {
+# Repositories of the hierarchical lineage nomenclature, which provide the clade and
+# subclade definitions, the subclade guide tree and the lineage founder sequences.
+nomenclature_repo_by_lineage_and_segment = {
     "h1n1pdm": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H1N1pdm_HA/main/.auto-generated/clades.tsv",
+        "ha": "seasonal_A-H1N1pdm_HA",
+        "na": "seasonal_A-H1N1pdm_NA",
     },
     "h3n2": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H3N2_HA/main/.auto-generated/clades.tsv",
+        "ha": "seasonal_A-H3N2_HA",
+        "na": "seasonal_A-H3N2_NA",
     },
     "vic": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_B-Vic_HA/main/.auto-generated/clades.tsv",
-    },
-    "h1n1": {
-        "ha": "https://raw.githubusercontent.com/nextstrain/seasonal-flu/refs/heads/master/config/h1n1/ha/clades.tsv",
+        "ha": "seasonal_B-Vic_HA",
+        "na": "seasonal_B-Vic_NA",
     }
 }
 
-subclade_url_by_lineage_and_segment = {
-    "h1n1pdm": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H1N1pdm_HA/main/.auto-generated/subclades.tsv",
-        "na": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H1N1pdm_NA/main/.auto-generated/subclades.tsv",
-    },
-    "h3n2": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H3N2_HA/main/.auto-generated/subclades.tsv",
-        "na": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_A-H3N2_NA/main/.auto-generated/subclades.tsv",
-    },
-    "vic": {
-        "ha": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_B-Vic_HA/main/.auto-generated/subclades.tsv",
-        "na": "https://raw.githubusercontent.com/influenza-clade-nomenclature/seasonal_B-Vic_NA/main/.auto-generated/subclades.tsv",
-    },
-    "h1n1": {
-        "ha": "https://raw.githubusercontent.com/nextstrain/seasonal-flu/refs/heads/master/config/h1n1/ha/subclades.tsv",
-    }
-}
+# The founders are only on the `founders` branch until it is merged into main.
+nomenclature_branch = config.get("nomenclature", {}).get("branch", "founders")
+
+def nomenclature_url(lineage, segment, filename):
+    """URL of a generated file of the nomenclature, or None if the segment has none."""
+    repo = nomenclature_repo_by_lineage_and_segment.get(lineage, {}).get(segment)
+    if repo is None:
+        return None
+    return f"https://raw.githubusercontent.com/influenza-clade-nomenclature/{repo}/{nomenclature_branch}/.auto-generated/{filename}"
 
 lcr_url_by_lineage_and_segment = {
     "h1n1pdm": {
@@ -136,3 +134,31 @@ if "custom_rules" in config:
 rule all:
     input:
         _get_build_outputs()
+
+rule clean:
+    message: "Removing the outputs of the workflow"
+    params:
+        targets = ["builds", "auspice", "logs", "benchmarks"],
+    shell:
+        """
+        rm -rf {params.targets}
+        """
+
+rule clobber:
+    message: "Removing the outputs of the workflow and the inputs downloaded from remote sources"
+    params:
+        targets = [
+            "builds", "auspice", "logs", "benchmarks",
+            # sequences, metadata and titers from S3, fauna or the configured inputs
+            "data",
+            # clade definitions, guide trees and founders of the lineage nomenclature
+            "nomenclature",
+            # local copies of remote inputs made by the snakemake storage plugins
+            ".snakemake/storage",
+        ],
+        lcr_files = "config/*/*/lcr_weights.tsv config/*/*/lcr_windows.tsv",
+    shell:
+        """
+        rm -rf {params.targets}
+        rm -f {params.lcr_files}
+        """
