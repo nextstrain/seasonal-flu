@@ -496,6 +496,10 @@ rule refine:
             --output-tree-nwk {output.tree} \
             --output-model {output.model} \
             --output-node-data {output.node_data} 2>&1 | tee {log}
+        # Newick leaves the length of the root branch open and TreeTime writes none, but
+        # augur refine wrote 0 and augur titers compares the branch lengths of the tree
+        # without allowing for a missing one, so make the 0 of the root explicit
+        sed -i 's/;$/:0;/' {output.tree}
         """
 
 # TreeTime reads the coding regions from CDS rows, the annotations have gene rows
