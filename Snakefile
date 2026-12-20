@@ -3,6 +3,11 @@ import pandas as pd
 from treetime.utils import numeric_date
 from snakemake.utils import min_version
 
+# Default to the public builds. Only load them when no other config is given, since a
+# config file would be merged into them rather than replace them.
+if not config:
+    configfile: "profiles/nextstrain-public.yaml"
+
 
 wildcard_constraints:
     lineage = r'h1n1pdm|h3n2|vic|yam|h1n1',
