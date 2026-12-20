@@ -241,6 +241,14 @@ place of `augur refine` and `augur ancestral`. The executable is
 the Nextstrain Docker image installs the latest nightly (`treetime` is TreeTime v0, which
 augur imports).
 
+- `sanitize_trees` is gone and `refine` takes the tree of `prune_outliers` directly. It
+  pruned every segment to the tips the segments share, which TreeKnit needed when it
+  required matching tip sets and no longer does, and it collapsed short branches, which
+  tidy tree does itself with the lineages in view, so all of its trees were already in
+  `--keep-short-branches`. Dropping it also removes the last use of `TreeAnc` from
+  TreeTime v0 in the main workflow, and the barrier that made every segment of a build
+  wait for all the others: the segments are now independent until export. Each tree keeps
+  the tips of its own segment, 2 to 12 more per build out of about 3000.
 - `refine` runs `timetree` with the settings of the former `augur refine`: kept root,
   fixed clock rate and its standard deviation, a fitted constant coalescent (`opt`, which
   is what augur's `const` meant), date confidence, the clock filter at 4 IQDs removing the

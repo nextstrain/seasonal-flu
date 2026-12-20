@@ -355,36 +355,6 @@ rule prune_outliers:
             --output-tree {output.tree:q} --output-outliers {output.outliers} 2>&1 | tee {log}
         """
 
-rule sanitize_trees:
-    input:
-        trees = expand("{build_dir}/{{build_name}}/{segment}/tree_without_outliers_clean.nwk",  segment=config['segments'], build_dir=[build_dir]),
-        alignments = expand("{build_dir}/{{build_name}}/{segment}/aligned.fasta",  segment=config['segments'], build_dir=[build_dir]),
-    output:
-        trees = expand("{build_dir}/{{build_name}}/{segment}/tree_common.nwk",  segment=config['segments'], build_dir=[build_dir]),
-    conda: "../envs/nextstrain.yaml"
-    benchmark:
-        "benchmarks/sanitize_trees_{build_name}.txt"
-    log:
-        "logs/sanitize_trees_{build_name}.txt"
-    params:
-        # tidy tree collapses short branches itself, with the lineages in view
-        keep_short_branches = lambda w: [
-            f"{build_dir}/{w.build_name}/{segment}/tree_without_outliers_clean.nwk"
-            for segment in config['segments'] if uses_tidy_tree(w.build_name, segment)
-        ],
-    resources:
-        mem_mb=2000,
-    shell:
-        """
-        python3 scripts/sanitize_trees.py \
-            --trees {input.trees:q} \
-            --alignments {input.alignments:q} \
-            --keep-short-branches {params.keep_short_branches:q} \
-            --output {output.trees:q} 2>&1 | tee {log}
-        """
-
-
-
 def clock_rate(w):
     # these rates are from 12y runs on 2019-10-18
     rate = {
@@ -433,7 +403,7 @@ rule refine:
           - filter tips more than {params.clock_filter_iqd} IQDs from clock expectation (0: no filter)
         """
     input:
-        tree = build_dir + "/{build_name}/{segment}/tree_common.nwk",
+        tree = build_dir + "/{build_name}/{segment}/tree_without_outliers_clean.nwk",
         alignment = build_dir + "/{build_name}/{segment}/aligned.fasta",
         metadata = build_dir + "/{build_name}/metadata.tsv"
     output:
