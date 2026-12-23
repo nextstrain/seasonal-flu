@@ -3,7 +3,7 @@ custom_rules:
   - workflow/snakemake_rules/download_from_fauna.smk
   - profiles/upload/upload.smk
 
-s3_dst: "s3://nextstrain-data-private/files/workflows/seasonal-flu"
+s3_dst: "s3://nextstrain-titer-data-private"
 
 lat-longs: "config/lat_longs.tsv"
 
