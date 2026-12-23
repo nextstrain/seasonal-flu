@@ -1,10 +1,11 @@
 S3_PATH = config.get("s3_path", "s3://nextstrain-data-private/files/workflows/seasonal-flu")
+TITER_S3_PATH = config.get("titer_s3_path", "s3://nextstrain-titer-data-private")
 
 rule download_titers:
     output:
         titers="data/{lineage}/{titer_collection}_titers.tsv"
     params:
-        s3_path=S3_PATH + "/{lineage}/{titer_collection}_titers.tsv.gz"
+        s3_path=TITER_S3_PATH + "/{lineage}/{titer_collection}_titers.tsv.gz"
     conda: "../../workflow/envs/nextstrain.yaml"
     shell:
         """
