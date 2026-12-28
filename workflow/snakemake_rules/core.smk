@@ -19,8 +19,14 @@ output:
 build_dir = config.get("build_dir", "builds")
 
 GENES = {
+    'pb2': ['PB2'],
+    'pb1': ['PB1', 'PB1-F2'],
+    'pa': ['PA'],
     'ha': ['SigPep', 'HA1', 'HA2'],
+    'np': ['NP'],
     'na': ['NA'],
+    'mp': ['M1', 'M2'],
+    'ns': ['NEP', 'NS1']
 }
 
 rule mask:
