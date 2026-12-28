@@ -8,7 +8,7 @@ def _get_node_data_by_wildcards(wildcards):
     inputs = [
         rules.refine.output.node_data,
         rules.ancestral.output.node_data,
-        rules.clades.output.node_data,
+        *([rules.clades.output.node_data] if "ha" in config["segments"] else []),
         rules.traits.output.node_data,
         rules.annotate_epiweeks.output.node_data,
     ]
