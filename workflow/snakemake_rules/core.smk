@@ -311,6 +311,7 @@ rule ancestral:
             --translations "{params.input_translations}" \
             --output-node-data {output.node_data} \
             --output-translations "{params.output_translations}" \
+            --use-nextclade-gff-style \
             --inference {params.inference} 2>&1 | tee {log} && touch {output.translations_done}
         """
 
