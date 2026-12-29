@@ -19,8 +19,14 @@ output:
 build_dir = config.get("build_dir", "builds")
 
 GENES = {
+    'pb2': ['PB2'],
+    'pb1': ['PB1', 'PB1-F2'],
+    'pa': ['PA'],
     'ha': ['SigPep', 'HA1', 'HA2'],
+    'np': ['NP'],
     'na': ['NA'],
+    'mp': ['M1', 'M2'],
+    'ns': ['NEP', 'NS1']
 }
 
 rule mask:
@@ -305,6 +311,7 @@ rule ancestral:
             --translations "{params.input_translations}" \
             --output-node-data {output.node_data} \
             --output-translations "{params.output_translations}" \
+            --use-nextclade-gff-style \
             --inference {params.inference} 2>&1 | tee {log} && touch {output.translations_done}
         """
 
@@ -414,6 +421,8 @@ rule import_clades:
         clades = build_dir + "/{build_name}/ha/clades.json",
     output:
         node_data = build_dir + "/{build_name}/{segment}/clades.json",
+    wildcard_constraints:
+        segment = "(?!ha/)[^/]+",   # any segment except ha
     conda: "../envs/nextstrain.yaml"
     benchmark:
         "benchmarks/import_clades_{build_name}_{segment}.txt"
