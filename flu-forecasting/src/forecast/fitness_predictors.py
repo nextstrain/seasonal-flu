@@ -1,5 +1,5 @@
 from augur.lbi import calculate_LBI, select_nodes_in_season
-from augur.titer_model import SubstitutionModel, TiterCollection, TreeModel
+from augur.titers.titer_model import SubstitutionModel, TiterCollection, TreeModel
 import Bio
 import time
 import numpy as np

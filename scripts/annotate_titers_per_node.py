@@ -2,7 +2,7 @@
 """
 import argparse
 from augur.io import write_json
-from augur.titer_model import TiterCollection
+from augur.titers.titer_model import TiterCollection
 from augur.utils import read_tree
 from collections import defaultdict
 import pandas as pd

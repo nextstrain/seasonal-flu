@@ -3,7 +3,7 @@ import argparse
 
 from augur.io import write_json
 from augur.reconstruct_sequences import load_alignments
-from augur.titer_model import SubstitutionModel
+from augur.titers.titer_model import SubstitutionModel
 from augur.utils import read_tree
 from collections import defaultdict
 import numpy as np
